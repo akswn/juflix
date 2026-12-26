@@ -937,11 +937,7 @@ document.addEventListener("keydown", event => {
 setHero(0);
 render(works);
 
-// 7초마다 메인 배너 자동 변경
-setInterval(() => {
-  const next = (currentHero + 1) % works.length;
-  setHero(next);
-}, 7000);
+
 </script>
 
 </body>
