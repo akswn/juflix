@@ -295,7 +295,10 @@ function render(){
   img.alt=work.title;
   img.onerror=()=>{poster.innerHTML='<div class="poster-fallback">'+work.title+'</div>'};
   poster.appendChild(img);
-  poster.onclick=()=>openModal(work);
+  poster.onclick=()=>{
+  setHero(work);
+  window.scrollTo({top:0,behavior:"smooth"});
+};
 
   const title=document.createElement("h3");
   title.textContent=work.title;
