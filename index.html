@@ -1,944 +1,454 @@
 
-<!DOCTYPE html>
+
+  <!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JUFLIX</title>
+<title>JUFLIX | Ju Ji Hoon Filmography</title>
 
 <style>
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  background: #111;
-  color: white;
-  font-family: Arial, "Noto Sans KR", sans-serif;
-}
-
-header {
-  height: 65px;
-  padding: 0 5%;
-  display: flex;
-  align-items: center;
-  gap: 35px;
-  background: linear-gradient(#080808, #111);
-  position: sticky;
-  top: 0;
-  z-index: 10;
-}
-
-.logo {
-  color: #e50914;
-  font-size: 30px;
-  font-weight: 900;
-  letter-spacing: -1px;
-}
-
-nav {
-  display: flex;
-  gap: 20px;
-}
-
-nav button {
-  color: #ddd;
-  background: none;
-  border: none;
-  font-size: 14px;
-  cursor: pointer;
-}
-
-nav button:hover { color: white; }
-
-.search {
-  margin-left: auto;
-  width: 150px;
-  padding: 8px 10px;
-  color: white;
-  background: #222;
-  border: 1px solid #555;
-  border-radius: 4px;
-}
-
-.hero {
-  min-height: 440px;
-  padding: 100px 6% 55px;
-  position: relative;
-  display: flex;
-  align-items: flex-end;
-  background:
-    linear-gradient(to right, #111 5%, rgba(17,17,17,.75) 40%, rgba(17,17,17,.1)),
-    linear-gradient(to top, #111, transparent 70%),
-    #292929;
-  background-size: cover;
-  background-position: center;
-  transition: background-image .3s;
-}
-
-.hero-content {
-  max-width: 580px;
-  position: relative;
-  z-index: 1;
-}
-
-.hero-label {
-  color: #e50914;
-  font-size: 13px;
-  font-weight: bold;
-  letter-spacing: 3px;
-}
-
-.hero h1 {
-  font-size: clamp(34px, 6vw, 65px);
-  margin: 12px 0;
-  font-weight: 900;
-}
-
-.hero-meta {
-  color: #ddd;
-  font-size: 14px;
-  margin-bottom: 15px;
-}
-
-.hero-description {
-  color: #eee;
-  line-height: 1.7;
-  font-size: 14px;
-  max-width: 520px;
-}
-
-.hero-genres {
-  color: #bbb;
-  font-size: 13px;
-  margin-top: 12px;
-}
-
-.hero-buttons {
-  display: flex;
-  gap: 10px;
-  margin-top: 22px;
-}
-
-.hero-buttons button {
-  padding: 11px 20px;
-  border: none;
-  border-radius: 4px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.detail-button {
-  background: white;
-  color: black;
-}
-
-.list-button {
-  background: #555;
-  color: white;
-}
-
-main {
-  padding: 15px 5% 60px;
-}
-
-.section-title {
-  font-size: 21px;
-  margin: 25px 0 15px;
-}
-
-.filter-area {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-bottom: 18px;
-}
-
-.filter-area button {
-  padding: 8px 15px;
-  color: #ddd;
-  background: #292929;
-  border: 1px solid #444;
-  border-radius: 20px;
-  cursor: pointer;
-}
-
-.filter-area button.active {
-  background: #e50914;
-  color: white;
-  border-color: #e50914;
-}
-
-.movie-row {
-  display: flex;
-  gap: 13px;
-  overflow-x: auto;
-  padding: 8px 2px 20px;
-  scroll-behavior: smooth;
-}
-
-.movie-row::-webkit-scrollbar { height: 6px; }
-.movie-row::-webkit-scrollbar-thumb {
-  background: #444;
-  border-radius: 10px;
-}
-
-.movie {
-  flex: 0 0 155px;
-  cursor: pointer;
-  transition: transform .2s;
-}
-
-.movie:hover { transform: scale(1.06); }
-
-.poster {
-  width: 155px;
-  height: 220px;
-  border-radius: 5px;
-  overflow: hidden;
-  background: linear-gradient(145deg, #333, #151515);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 12px;
-  position: relative;
-}
-
-.poster img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.poster-placeholder {
-  color: #aaa;
-  font-size: 17px;
-  font-weight: bold;
-  line-height: 1.4;
-}
-
-.watched-mark {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  background: #e50914;
-  color: white;
-  border-radius: 50%;
-  width: 25px;
-  height: 25px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 13px;
-}
-
-.movie h3 {
-  font-size: 14px;
-  margin: 9px 0 4px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.movie p {
-  color: #aaa;
-  font-size: 12px;
-  margin: 0;
-}
-
-.empty {
-  color: #999;
-  padding: 25px 0;
-}
-
-/* 작품 상세 창 */
-
-.modal {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 30;
-  background: rgba(0,0,0,.85);
-  overflow-y: auto;
-  padding: 35px 15px;
-}
-
-.modal-content {
-  max-width: 650px;
-  margin: 0 auto;
-  background: #202020;
-  border-radius: 8px;
-  overflow: hidden;
-  position: relative;
-}
-
-.modal-image {
-  height: 280px;
-  background: #333;
-  background-size: cover;
-  background-position: center;
-  position: relative;
-}
-
-.modal-image::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, #202020, transparent 75%);
-}
-
-.close {
-  position: absolute;
-  top: 12px;
-  right: 15px;
-  z-index: 2;
-  border: none;
-  border-radius: 50%;
-  width: 34px;
-  height: 34px;
-  color: white;
-  background: #222;
-  font-size: 22px;
-  cursor: pointer;
-}
-
-.modal-info {
-  padding: 5px 25px 30px;
-  margin-top: -30px;
-  position: relative;
-  z-index: 1;
-}
-
-.modal-info h2 {
-  font-size: 30px;
-  margin: 0 0 10px;
-}
-
-.modal-meta {
-  color: #bbb;
-  font-size: 13px;
-  margin-bottom: 20px;
-}
-
-.info-heading {
-  color: #e50914;
-  font-size: 13px;
-  font-weight: bold;
-  margin: 22px 0 8px;
-}
-
-.modal-description {
-  color: #eee;
-  line-height: 1.8;
-  font-size: 14px;
-}
-
-.genre-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-}
-
-.genre-tag {
-  background: #383838;
-  color: #ddd;
-  padding: 6px 10px;
-  border-radius: 15px;
-  font-size: 12px;
-}
-
-.modal-actions {
-  display: flex;
-  gap: 9px;
-  margin-top: 25px;
-}
-
-.modal-actions button {
-  padding: 10px 15px;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-weight: bold;
-}
-
-.modal-list { background: #e50914; color: white; }
-.modal-watched { background: #444; color: white; }
-
-footer {
-  color: #666;
-  text-align: center;
-  font-size: 12px;
-  padding: 25px;
-}
-
-@media (max-width: 600px) {
-  header {
-    height: 58px;
-    padding: 0 4%;
-    gap: 18px;
-  }
-
-  .logo { font-size: 25px; }
-  nav { gap: 12px; }
-  nav button { font-size: 12px; }
-  .search { width: 95px; font-size: 11px; }
-
-  .hero {
-    min-height: 390px;
-    padding: 80px 5% 35px;
-  }
-
-  .hero-description {
-    font-size: 13px;
-    display: -webkit-box;
-    -webkit-line-clamp: 4;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  main { padding-left: 4%; padding-right: 4%; }
-  .movie { flex-basis: 125px; }
-  .poster { width: 125px; height: 180px; }
-  .modal-image { height: 220px; }
+*{box-sizing:border-box}
+body{margin:0;background:#080808;color:#fff;font-family:Arial,"Noto Sans KR",sans-serif}
+header{height:65px;padding:0 5%;display:flex;align-items:center;gap:35px;background:#080808;position:sticky;top:0;z-index:10}
+.logo{font-size:29px;font-weight:900;color:#e50914;letter-spacing:-1px}
+nav{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+nav button{background:none;border:0;color:#ddd;font-size:14px;cursor:pointer}
+nav button.active,nav button:hover{color:#fff;font-weight:bold}
+.search{margin-left:auto;width:150px;background:#171717;border:1px solid #555;color:white;padding:9px;border-radius:4px}
+.hero{height:440px;min-height:340px;position:relative;background-size:cover;background-position:center 25%;display:flex;align-items:end;padding:45px 6%;transition:background-image .3s}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#080808 0%,rgba(8,8,8,.15) 75%),linear-gradient(90deg,rgba(0,0,0,.65),transparent)}
+.hero-content{position:relative;z-index:1;max-width:600px}
+.hero h1{font-size:42px;margin:0 0 12px}
+.hero p{font-size:14px;line-height:1.7;color:#ddd;max-width:540px}
+.hero button{padding:11px 20px;border:0;border-radius:4px;font-weight:bold;cursor:pointer;margin-right:8px}
+.primary{background:white;color:#111}
+.secondary{background:#555;color:white}
+main{padding:20px 5% 70px}
+.section-title{font-size:21px;margin:22px 0 15px}
+.cards{display:flex;gap:13px;overflow-x:auto;padding:4px 2px 18px;scrollbar-width:thin}
+.card{flex:0 0 145px;cursor:pointer;transition:transform .2s}
+.card:hover{transform:scale(1.05)}
+.poster{width:145px;height:210px;background:#222;border-radius:5px;overflow:hidden}
+.poster img{width:100%;height:100%;object-fit:cover;display:block}
+.poster-fallback{height:100%;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;color:#aaa}
+.card h3{font-size:14px;margin:9px 0 4px}
+.card p{font-size:11px;color:#999;margin:0}
+.card-actions{display:flex;gap:6px;margin-top:7px}
+.card-actions button{font-size:11px;padding:5px 7px;background:#252525;border:0;color:#ddd;border-radius:3px;cursor:pointer}
+.card-actions button.selected{color:#e50914}
+.empty{color:#888;padding:20px 0}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:30;overflow-y:auto;padding:25px 12px}
+.modal-box{max-width:760px;margin:20px auto;background:#181818;border-radius:8px;overflow:hidden;position:relative}
+.close{position:absolute;right:13px;top:13px;z-index:2;border:0;border-radius:50%;background:#111;color:white;width:35px;height:35px;font-size:22px;cursor:pointer}
+.modal-image{width:100%;height:390px;background:#222;display:flex;align-items:center;justify-content:center}
+.modal-image img{width:100%;height:100%;object-fit:cover}
+.modal-content{padding:24px}
+.modal-content h2{margin:0 0 8px;font-size:27px}
+.meta{color:#aaa;font-size:13px;margin-bottom:15px}
+.genres{color:#ddd;font-size:13px;margin:12px 0}
+.description{font-size:14px;line-height:1.8;color:#ddd}
+.modal-buttons{display:flex;gap:8px;margin-top:20px}
+.modal-buttons button{padding:10px 15px;border:0;border-radius:4px;cursor:pointer}
+footer{text-align:center;color:#555;padding:30px;font-size:12px}
+@media(max-width:600px){
+ header{height:auto;min-height:60px;padding:12px 4%;gap:15px;flex-wrap:wrap}
+ .logo{font-size:25px}
+ nav{gap:12px;order:3;width:100%}
+ nav button{font-size:12px}
+ .search{width:115px;font-size:12px}
+ .hero{height:340px;padding:25px 5%;background-position:center}
+ .hero h1{font-size:30px}
+ .hero p{font-size:12px}
+ main{padding:15px 4% 50px}
+ .card{flex-basis:115px}
+ .poster{width:115px;height:170px}
+ .modal-image{height:260px}
+ .modal-content{padding:18px}
 }
 </style>
 </head>
 
 <body>
-
 <header>
   <div class="logo">JUFLIX</div>
-
   <nav>
-    <button onclick="showAll()">홈</button>
-    <button onclick="filterWorks('영화')">영화</button>
-    <button onclick="filterWorks('드라마')">드라마</button>
-    <button onclick="showFavorites()">나의 목록</button>
+    <button class="active" onclick="filterWorks('all',this)">홈</button>
+    <button onclick="filterWorks('영화',this)">영화</button>
+    <button onclick="filterWorks('드라마',this)">드라마</button>
+    <button onclick="showFavorites(this)">나의 목록</button>
+    <button onclick="showWatched(this)">시청 완료</button>
   </nav>
-
-  <input class="search" id="searchInput" placeholder="작품 검색"
-    oninput="searchWorks()">
+  <input class="search" id="search" placeholder="작품 검색" oninput="searchWorks()">
 </header>
 
 <section class="hero" id="hero">
   <div class="hero-content">
-    <div class="hero-label">JUFLIX ORIGINAL</div>
-    <h1 id="heroTitle">JUFLIX</h1>
-    <div class="hero-meta" id="heroMeta"></div>
-    <div class="hero-description" id="heroDescription">
-      주지훈의 작품을 한곳에서 만나보세요.
-    </div>
-    <div class="hero-genres" id="heroGenres"></div>
-
-    <div class="hero-buttons">
-      <button class="detail-button" onclick="openHeroDetail()">작품 정보</button>
-      <button class="list-button" onclick="toggleHeroFavorite()">＋ 나의 목록</button>
-    </div>
+    <h1 id="hero-title">JUFLIX</h1>
+    <p id="hero-description">주지훈의 작품을 한곳에서 만나보세요.</p>
+    <button class="primary" onclick="openCurrentDetail()">상세 정보</button>
+    <button class="secondary" onclick="toggleFavorite(currentIndex)" id="hero-favorite">＋ 나의 목록</button>
   </div>
 </section>
 
 <main>
-  <h2 class="section-title" id="listTitle">주지훈의 작품</h2>
-
-  <div class="filter-area">
-    <button class="active" onclick="showAll()" id="allFilter">전체</button>
-    <button onclick="filterWorks('영화')" id="filmFilter">영화</button>
-    <button onclick="filterWorks('드라마')" id="dramaFilter">드라마</button>
-    <button onclick="showFavorites()" id="favoriteFilter">나의 목록</button>
-    <button onclick="showWatched()" id="watchedFilter">시청 완료</button>
-  </div>
-
-  <div class="movie-row" id="movieList"></div>
+  <h2 class="section-title" id="list-title">주지훈의 작품</h2>
+  <div class="cards" id="cards"></div>
 </main>
 
-<div class="modal" id="detailModal" onclick="closeOutside(event)">
-  <div class="modal-content">
-    <div class="modal-image" id="modalImage">
-      <button class="close" onclick="closeModal()">×</button>
-    </div>
-
-    <div class="modal-info">
-      <h2 id="modalTitle"></h2>
-      <div class="modal-meta" id="modalMeta"></div>
-
-      <div class="info-heading">작품 소개</div>
-      <div class="modal-description" id="modalDescription"></div>
-
-      <div class="info-heading">장르</div>
-      <div class="genre-list" id="modalGenres"></div>
-
-      <div class="info-heading">주지훈의 역할</div>
-      <div class="modal-description" id="modalRole"></div>
-
-      <div class="modal-actions">
-        <button class="modal-list" id="modalFavorite" onclick="toggleModalFavorite()">
-          ＋ 나의 목록
-        </button>
-        <button class="modal-watched" id="modalWatched" onclick="toggleModalWatched()">
-          ✓ 시청 완료
-        </button>
+<div class="modal" id="modal" onclick="closeOutside(event)">
+  <div class="modal-box">
+    <button class="close" onclick="closeDetail()">×</button>
+    <div class="modal-image" id="modal-image"></div>
+    <div class="modal-content">
+      <h2 id="modal-title"></h2>
+      <div class="meta" id="modal-meta"></div>
+      <div class="genres" id="modal-genres"></div>
+      <p class="description" id="modal-description"></p>
+      <div class="modal-buttons">
+        <button class="primary" id="modal-favorite" onclick="toggleFavorite(currentIndex)">＋ 나의 목록</button>
+        <button class="secondary" id="modal-watched" onclick="toggleWatched(currentIndex)">시청 완료</button>
       </div>
     </div>
   </div>
 </div>
 
-<footer>JUFLIX · JU JI HOON FILMOGRAPHY</footer>
+<footer>JUFLIX · Ju Ji Hoon Filmography</footer>
 
 <script>
 const works = [
-  {
-    title:"궁", year:2006, type:"드라마", role:"이신",
-    description:"평범한 신분의 여고생 채경이 할아버지끼리의 약속 때문에 왕위 계승자인 세자 이신과 정략 결혼을 하면서 벌어지는 이야기를 다룬 로맨틱 코미디 드라마",
-    genres:["대체역사","하이틴","로맨틱 코미디"],
-    poster:"images/goong.jpg"
-  },
-  {
-    title:"마왕", year:2007, type:"드라마", role:"오승하",
-    description:"소년 시절의 비극적 사건으로 얽힌 두 남자와 사이코메트리 능력을 가진 여자의 숙명적 대결을 다룬 복수 드라마",
-    genres:["복수극"],
-    poster:"images/mawang.jpg"
-  },
-  {
-    title:"서양골동양과자점 앤티크", year:2008, type:"영화", role:"김진혁",
-    description:"각기 다른 비밀과 상처를 지닌 네 남자가 특별한 케이크숍 ‘앤티크’를 함께 운영하며 과거의 트라우마를 마주하고 치유해 나가는 코미디 영화",
-    genres:["코미디","드라마"],
-    poster:"images/antique.jpg"
-  },
-  {
-    title:"키친", year:2009, type:"영화", role:"박두레",
-    description:"남편과 그의 후배 요리사 사이에서 예상치 못한 끌림을 경험하는 한 여자의 아슬아슬한 동거와 감정을 그린 로맨스 영화",
-    genres:["멜로","로맨스"],
-    poster:"images/kitchen.jpg"
-  },
-  {
-    title:"다섯 손가락", year:2012, type:"드라마", role:"유지호",
-    description:"천재 피아니스트들의 사랑과 악기를 만드는 그룹의 후계자를 놓고 벌이는 암투 및 복수, 그로 인한 불행과 상처를 극복한 주인공들이 다시 자신의 꿈과 사랑을 찾아가는 복수 드라마",
-    genres:["음악","멜로","복수극"],
-    poster:"images/fivefingers.jpg"
-  },
-  {
-    title:"나는 왕이로소이다", year:2012, type:"영화", role:"충녕대군·덕칠",
-    description:"세자 책봉을 피해 궁을 나온 충영과 그를 꼭 닮은 노비 덕칠의 신분이 뒤바뀌며 벌어지는 소동을 다룬 코미디 영화",
-    genres:["사극","코미디","드라마"],
-    poster:"images/i-am-king.jpg"
-  },
-  {
-    title:"애정용의자", year:2014, type:"영화", role:"장한",
-    description:"성격이 전혀 다른 두 자매가 우연한 기회에 한 남자를 동시에 사랑하게 되면서 벌어지는 사건을 그린 로맨틱 스릴러 영화",
-    genres:["로맨스","스릴러"],
-    poster:"images/love-detective.jpg"
-  },
-  {
-    title:"결혼전야", year:2013, type:"영화", role:"한경수",
-    description:"결혼식을 일주일 앞둔 예비부부들이 메리지 블루와 현실적인 갈등을 겪으며 흔들리는 모습을 그린 로맨틱 코미디 영화",
-    genres:["로맨틱 코미디"],
-    poster:"images/marriage-blue.jpg"
-  },
-  {
-    title:"메디컬 탑팀", year:2013, type:"드라마", role:"한승재",
-    description:"각 분야 최고의 실력을 갖춘 의사들이 모여 만든 의료 협진 드림팀을 배경으로, 의료계의 현실과 병원 내 권력 다툼을 그린 의학 드라마",
-    genres:["의학"],
-    poster:"images/medical-top-team.jpg"
-  },
-  {
-    title:"좋은 친구들", year:2014, type:"영화", role:"정인철",
-    description:"거액의 현금이 사라진 강도 화재 사건으로 가족을 잃은 세 절친이 의리와 의심 사이에서 무너져가는 이야기를 다룬 스릴러 영화",
-    genres:["범죄","드라마","느와르","스릴러"],
-    poster:"images/confession.jpg"
-  },
-  {
-    title:"가면", year:2015, type:"드라마", role:"최민우",
-    description:"자신의 실제 모습을 숨긴 채 가면을 쓰고 살아가는 네 남녀의 경쟁과 암투, 음모와 복수, 그리고 진실한 사랑을 그린 격정 멜로 서스펜스 드라마",
-    genres:["멜로","서스펜스"],
-    poster:"images/mask.jpg"
-  },
-  {
-    title:"간신", year:2015, type:"영화", role:"임숭재",
-    description:"조선 연산군 시절, 1만 미녀를 바쳐 왕을 쥐락펴락하려 했던 희대의 간신 임숭재·임시홍 부자와 권력을 둘러싼 암투를 그린 사극 영화",
-    genres:["사극","드라마"],
-    poster:"images/the-treachery.jpg"
-  },
-  {
-    title:"아수라", year:2016, type:"영화", role:"문선모",
-    description:"지옥 같은 세상에서 살아남기 위해 서로 물고 물리는 악인들의 전쟁을 그린 범죄 액션 누아르 영화",
-    genres:["범죄","액션","느와르"],
-    poster:"images/asura.jpg"
-  },
-  {
-    title:"신과함께-죄와 벌", year:2017, type:"영화", role:"해원맥",
-    description:"화재 현장에서 아이를 구하고 순직한 소방관 김자홍이 사후 49일 동안 7개의 지옥에서 재판을 받으며 환생을 향해 나아가는 판타지 영화",
-    genres:["판타지","액션","모험","드라마","휴먼","사회고발"],
-    poster:"images/along-with-the-gods-1.jpg"
-  },
-  {
-    title:"신과함께-인과 연", year:2018, type:"영화", role:"해원맥",
-    description:"천 년 동안 48명의 망자를 환생시킨 저승 삼차사가 마지막 49번째 귀인으로 원귀 수홍을 선택하면서 이승과 저승, 현재와 과거를 넘나드는 비밀과 마주하게 되는 판타지 영화",
-    genres:["판타지","액션","모험","드라마","휴먼"],
-    poster:"images/along-with-the-gods-2.jpg"
-  },
-  {
-    title:"공작", year:2018, type:"영화", role:"정무택",
-    description:"1990년대 중반, 북핵의 실체를 파헤치기 위해 북의 고위층 내부로 잠입한 안기부 스파이 ‘흑금성’과 남북 권력층 사이의 은밀한 거래를 그린 실화 바탕의 첩보 영화",
-    genres:["드라마","첩보","서스펜스","시대극","스릴러"],
-    poster:"images/the-spy-gone-north.jpg"
-  },
-  {
-    title:"암수살인", year:2018, type:"영화", role:"강태오",
-    description:"수감 중인 살인범 강태오가 추가 범행을 자백하면서, 형사 김형민이 세상에 드러나지 않은 암수범죄의 실체를 쫓는 이야기를 다룬 실화 바탕의 스릴러 영화",
-    genres:["범죄","드라마","스릴러","미스터리","서스펜스"],
-    poster:"images/dark-figure-of-crime.jpg"
-  },
-  {
-    title:"킹덤 S1", year:2019, type:"드라마", role:"이창",
-    description:"죽었던 왕이 되살아나자 반역자로 몰린 왕세자가 향한 조선의 끝, 그곳에서 굶주림 끝에 괴물이 되어버린 이들의 비밀을 파헤치며 시작되는 이야기를 다룬 미스터리 스릴러 드라마",
-    genres:["다크 판타지","미스터리","스릴러","액션","공포","좀비 아포칼립스","정치","사극"],
-    poster:"images/kingdom-s1.jpg"
-  },
-  {
-    title:"아이템", year:2019, type:"드라마", role:"강곤",
-    description:"소중한 사람을 지키기 위해 특별한 초능력을 가진 물건들을 둘러싼 음모와 비밀을 파헤치는 검사와 프로파일러의 이야기를 그린 미스터리 추적 판타지 드라마",
-    genres:["SF","판타지","서스펜스"],
-    poster:"images/item.jpg"
-  },
-  {
-    title:"킹덤 S2", year:2020, type:"드라마", role:"이창",
-    description:"죽은 자들이 살아나 생지옥이 된 위기의 조선, 왕권을 탐하는 조씨 일가의 탐욕과 누구도 믿을 수 없게 되어버린 왕세자 창의 피의 사투를 그린 미스터리 스릴러 드라마",
-    genres:["다크 판타지","미스터리","스릴러","액션","공포","좀비 아포칼립스","정치","사극"],
-    poster:"images/kingdom-s2.jpg"
-  },
-  {
-    title:"하이에나", year:2020, type:"드라마", role:"윤희재",
-    description:"머릿속엔 법을 가슴속엔 돈을 품은 ‘똥묻겨묻’ 변호사들의 물고 뜯고 찢는 하이에나식 생존기를 그린 법정 드라마",
-    genres:["법정","드라마"],
-    poster:"images/hyena.jpg"
-  },
-  {
-    title:"지리산", year:2021, type:"드라마", role:"강현조",
-    description:"지리산 국립공원 최고의 레인저 서리강과 말 못 할 비밀을 가진 신입 레인저 강현조가 산에서 일어나는 의문의 조난 사고들을 파헤치는 미스터리 스릴러 드라마",
-    genres:["미스터리","스릴러","범죄","수사","판타지","서스펜스"],
-    poster:"images/jirisan.jpg"
-  },
-  {
-    title:"젠틀맨", year:2022, type:"영화", role:"지현수",
-    description:"납치 사건의 누명을 쓴 흥신소 사장이 검사로 위장해 실종된 의뢰인을 찾고 거대 로펌 재벌의 추악한 범죄를 파헤치는 범죄 오락 영화",
-    genres:["범죄","드라마","스릴러","느와르","피카레스크"],
-    poster:"images/gentleman.jpg"
-  },
-  {
-    title:"비공식작전", year:2023, type:"영화", role:"김판수",
-    description:"미국 발령을 조건으로 내전 중인 레바논에 뛰어든 외교관 이민준과 현지 한국인 택시기사 김판수가 실종된 동료를 구출하는 이야기를 다룬 액션·외교 버디 영화",
-    genres:["드라마","스릴러","액션","첩보","코미디","버디","시대극"],
-    poster:"images/ransomed.jpg"
-  },
-  {
-    title:"사랑은 외나무다리에서", year:2024, type:"드라마", role:"석지원",
-    description:"원수 집안에서 같은 날 같은 이름으로 태어난 석지원과 윤지원이 열여덟의 아픈 이별 후 18년 만에 재회하며 펼쳐지는 이야기를 다룬 로맨틱 코미디 드라마",
-    genres:["로맨틱 코미디","학원","가족"],
-    poster:"images/love-your-enemy.jpg"
-  },
-  {
-    title:"탈출: 프로젝트 사일런스", year:2024, type:"영화", role:"조박",
-    description:"짙은 안개 속 연쇄 추돌 사고로 붕괴 위기에 놓인 공항대교에 고립된 생존자들이 극비리에 이송되던 군사용 실험견들의 무차별 공격에서 살아남기 위해 벌이는 이야기를 다룬 재난 스릴러 영화",
-    genres:["재난","SF","공포","스릴러","크리처","액션","로드","생존","드라마"],
-    poster:"images/project-silence.jpg"
-  },
-  {
-    title:"지배종", year:2024, type:"드라마", role:"우채운",
-    description:"새로운 인공 배양육의 시대를 연 생명공학기업 BF의 대표 윤자유와 그녀에게 의도적으로 접근한 퇴역 장교 출신 경호원 우채운이 의문의 사건들에 휘말리며 배후의 실체를 쫓는 이야기를 다룬 서스펜스 스릴러 드라마",
-    genres:["드라마","SF","스릴러","액션","판타지","서스펜스"],
-    poster:"images/blood-free.jpg"
-  },
-  {
-    title:"조명가게", year:2024, type:"드라마", role:"정원영",
-    description:"어두운 골목 끝을 밝히는 24시간 영업 ‘조명가게’에 수상한 비밀을 지닌 손님들이 찾아오며 삶과 죽음의 경계에 놓인 사람들의 사연이 얽히는 이야기를 다룬 미스터리·공포 드라마",
-    genres:["호러","드라마","휴먼","미스터리"],
-    poster:"images/light-shop.jpg"
-  },
-  {
-    title:"중증외상센터", year:2025, type:"드라마", role:"백강혁",
-    description:"환자를 살릴수록 적자가 쌓여 대학병원의 유명무실한 중증외상팀에 전장 경험의 천재 외상외과 전문의 백강혁이 부임해 현장을 뛰며 진짜 사람을 살리는 중증외상센터로 탈바꿈시키는 이야기를 다룬 의학 드라마",
-    genres:["의학","드라마","코미디","사회고발"],
-    poster:"images/trauma-code.jpg"
-  },
-  {
-    title:"클라이맥스", year:2026, type:"드라마", role:"방태섭",
-    description:"대한민국 최고의 자리에 오르기 위해 권력 카르텔에 뛰어든 검사 방태섭과 그를 둘러싼 이들의 치열한 이야기를 다룬 정치 드라마",
-    genres:["정치","미스터리","멜로","느와르","피카레스크"],
-    poster:"images/climax.jpg"
-  },
-  {
-    title:"재혼황후", year:2026, type:"드라마", role:"소비에슈",
-    description:"동대제국의 완벽한 황후 나비에가 황제 소비에슈의 외도와 이혼 통보에 맞서 이웃 서왕국의 왕자 하인리와의 재혼 승인을 요구하며 자신의 운명을 스스로 개척하는 이야기를 다룬 로맨스 판타지 드라마",
-    genres:["로맨스 판타지"],
-    poster:"images/remarried-empress.jpg"
-  }
+{
+title:"궁",year:"2006",type:"드라마",role:"이신",
+poster:"goong.webp",detail:"goong-detail.gif",banner:"goong-banner.gif",
+description:"평범한 신분의 여고생 채경이 할아버지끼리의 약속 때문에 왕위 계승자인 세자 이신과 정략 결혼을 하면서 벌어지는 이야기를 다룬 로맨틱 코미디 드라마.",
+genres:"대체역사 · 하이틴 · 로맨틱 코미디"
+},
+{
+title:"마왕",year:"2007",type:"드라마",role:"오승하",
+poster:"mawang.WEBP",detail:"mawang-detail.GIF",banner:"mawang-banner.GIF",
+description:"소년 시절의 비극적 사건으로 얽힌 두 남자와 사이코메트리 능력을 가진 여자의 숙명적 대결을 다룬 복수 드라마.",
+genres:"복수극"
+},
+{
+title:"서양골동양과자점 앤티크",year:"2008",type:"영화",role:"김진혁",
+poster:"antique.WEBP",detail:"antique-detail.GIF",banner:"antique-banner.GIF",
+description:"각기 다른 비밀과 상처를 지닌 네 남자가 특별한 케이크숍 ‘앤티크’를 함께 운영하며 과거의 트라우마를 마주하고 치유해 나가는 코미디 영화.",
+genres:"코미디 · 드라마"
+},
+{
+title:"키친",year:"2009",type:"영화",role:"박두레",
+poster:"kitchen.WEBP",detail:"kitchen-detail.GIF",banner:"kitchen-banner.GIF",
+description:"남편과 그의 후배 요리사 사이에서 예상치 못한 끌림을 경험하는 한 여자의 아슬아슬한 동거와 감정을 그린 로맨스 영화.",
+genres:"멜로 · 로맨스"
+},
+{
+title:"다섯 손가락",year:"2012",type:"드라마",role:"유지호",
+poster:"fivefingers.WEBP",detail:"fivefingers-detail.GIF",banner:"fivefingers-banner.GIF",
+description:"천재 피아니스트들의 사랑과 악기를 만드는 그룹의 후계자를 놓고 벌이는 암투 및 복수, 그로 인한 불행과 상처를 극복한 주인공들이 다시 자신의 꿈과 사랑을 찾아가는 복수 드라마.",
+genres:"음악 · 멜로 · 복수극"
+},
+{
+title:"나는 왕이로소이다",year:"2012",type:"영화",role:"충녕대군",
+poster:"i-am-king.WEBP",detail:"i-am-king-detail.GIF",banner:"i-am-king-banner.GIF",
+description:"세자 책봉을 피해 궁을 나온 충녕과 그를 꼭 닮은 노비 덕칠의 신분이 뒤바뀌며 벌어지는 소동을 다룬 코미디 영화.",
+genres:"사극 · 코미디 · 드라마"
+},
+{
+title:"애정용의자",year:"2014",type:"영화",role:"장한",
+poster:"love-detective.JPG",detail:"love-detective-detail.GIF",banner:"love-detective-banner.GIF",
+description:"성격이 전혀 다른 두 자매가 우연한 기회에 한 남자를 동시에 사랑하게 되면서 벌어지는 사건을 그린 로맨틱 스릴러 영화.",
+genres:"로맨스 · 스릴러"
+},
+{
+title:"결혼전야",year:"2013",type:"영화",role:"한경수",
+poster:"marriage-blue.WEBP",detail:"marriage-blue-detail.GIF",banner:"marriage-blue-banner.GIF",
+description:"결혼식을 일주일 앞둔 예비부부들이 메리지 블루와 현실적인 갈등을 겪으며 흔들리는 모습을 그린 로맨틱 코미디 영화.",
+genres:"로맨틱 코미디"
+},
+{
+title:"메디컬 탑팀",year:"2013",type:"드라마",role:"한승재",
+poster:"medical-top-team.WEBP",detail:"medical-top-team-detail.GIF",banner:"medical-top-team-banner.GIF",
+description:"각 분야 최고의 실력을 갖춘 의사들이 모여 만든 의료 협진 드림팀을 배경으로, 의료계의 현실과 병원 내 권력 다툼을 그린 의학 드라마.",
+genres:"의학"
+},
+{
+title:"좋은 친구들",year:"2014",type:"영화",role:"정인철",
+poster:"confession.WEBP",detail:"confession-detail.GIF",banner:"confession-banner.GIF",
+description:"거액의 현금이 사라진 강도 화재 사건으로 가족을 잃은 세 절친이 의리와 의심 사이에서 무너져가는 이야기를 다룬 스릴러 영화.",
+genres:"범죄 · 드라마 · 느와르 · 스릴러"
+},
+{
+title:"가면",year:"2015",type:"드라마",role:"최민우",
+poster:"mask.WEBP",detail:"mask-detail.GIF",banner:"mask-banner.GIF",
+description:"자신의 실제 모습을 숨긴 채 가면을 쓰고 살아가는 네 남녀의 경쟁과 암투, 음모와 복수, 그리고 진실한 사랑을 그린 격정 멜로 서스펜스 드라마.",
+genres:"멜로 · 서스펜스"
+},
+{
+title:"간신",year:"2015",type:"영화",role:"임숭재",
+poster:"the-treachery.WEBP",detail:"the-treachery-detail.GIF",banner:"the-treachery-banner.GIF",
+description:"조선 연산군 시절, 1만 미녀를 바쳐 왕을 쥐락펴락하려 했던 희대의 간신 임숭재·임시홍 부자와 권력을 둘러싼 암투를 그린 사극 영화.",
+genres:"사극 · 드라마"
+},
+{
+title:"아수라",year:"2016",type:"영화",role:"문선모",
+poster:"asura.WEBP",detail:"asura-detail.GIF",banner:"asura-banner.GIF",
+description:"지옥 같은 세상에서 살아남기 위해 서로 물고 물리는 악인들의 전쟁을 그린 범죄 액션 누아르 영화.",
+genres:"범죄 · 액션 · 느와르"
+},
+{
+title:"신과함께-죄와 벌",year:"2017",type:"영화",role:"해원맥",
+poster:"along-with-the-gods-1.WEBP",detail:"along-with-the-gods-1-detail.GIF",banner:"along-with-the-gods-1-banner.GIF",
+description:"화재 현장에서 아이를 구하고 순직한 소방관 김자홍이 사후 49일 동안 7개의 지옥에서 재판을 받으며 환생을 향해 나아가는 판타지 영화.",
+genres:"판타지 · 액션 · 모험 · 드라마 · 휴먼 · 사회고발"
+},
+{
+title:"신과함께-인과 연",year:"2018",type:"영화",role:"해원맥",
+poster:"along-with-the-gods-2.WEBP",detail:"along-with-the-gods-2-detail.GIF",banner:"along-with-the-gods-2-banner.GIF",
+description:"천 년 동안 48명의 망자를 환생시킨 저승 삼차사가 마지막 49번째 귀인으로 원귀 수홍을 선택하면서 이승과 저승, 현재와 과거를 넘나드는 비밀과 마주하게 되는 판타지 영화.",
+genres:"판타지 · 액션 · 모험 · 드라마 · 휴먼"
+},
+{
+title:"공작",year:"2018",type:"영화",role:"정무택",
+poster:"the-spy-gone-north.WEBP",detail:"the-spy-gone-north-detail.GIF",banner:"the-spy-gone-north-banner.GIF",
+description:"1990년대 중반, 북핵의 실체를 파헤치기 위해 북의 고위층 내부로 잠입한 안기부 스파이 ‘흑금성’과 남북 권력층 사이의 은밀한 거래를 그린 실화 바탕의 첩보 영화.",
+genres:"드라마 · 첩보 · 서스펜스 · 시대극 · 스릴러"
+},
+{
+title:"암수살인",year:"2018",type:"영화",role:"강태오",
+poster:"dark-figure-of-crime.WEBP",detail:"dark-figure-of-crime-detail.GIF",banner:"dark-figure-of-crime-banner.GIF",
+description:"수감 중인 살인범 강태오가 추가 범행을 자백하면서, 형사 김형민이 세상에 드러나지 않은 암수범죄의 실체를 쫓는 이야기를 다룬 실화 바탕의 스릴러 영화.",
+genres:"범죄 · 드라마 · 스릴러 · 미스터리 · 서스펜스"
+},
+{
+title:"킹덤 S1",year:"2019",type:"드라마",role:"이창",
+poster:"kingdom-s1.WEBP",detail:"kingdom-s1-detail.GIF",banner:"kingdom-s1-banner.GIF",
+description:"죽었던 왕이 되살아나자 반역자로 몰린 왕세자가 향한 조선의 끝, 그곳에서 굶주림 끝에 괴물이 되어버린 이들의 비밀을 파헤치며 시작되는 이야기를 다룬 미스터리 스릴러 드라마.",
+genres:"다크 판타지 · 미스터리 · 스릴러 · 액션 · 공포 · 좀비 아포칼립스 · 정치 · 사극"
+},
+{
+title:"아이템",year:"2019",type:"드라마",role:"강곤",
+poster:"item.WEBP",detail:"item-detail.GIF",banner:"item-banner.GIF",
+description:"소중한 사람을 지키기 위해 특별한 초능력을 가진 물건들을 둘러싼 음모와 비밀을 파헤치는 검사와 프로파일러의 이야기를 그린 미스터리 추적 판타지 드라마.",
+genres:"SF · 판타지 · 서스펜스"
+},
+{
+title:"킹덤 S2",year:"2020",type:"드라마",role:"이창",
+poster:"kingdom-s2.WEBP",detail:"kingdom-s2-detail.GIF",banner:"kingdom-s2-banner.GIF",
+description:"죽은 자들이 살아나 생지옥이 된 위기의 조선, 왕권을 탐하는 조씨 일가의 탐욕과 누구도 믿을 수 없게 되어버린 왕세자 창의 피의 사투를 그린 미스터리 스릴러 드라마.",
+genres:"다크 판타지 · 미스터리 · 스릴러 · 액션 · 공포 · 좀비 아포칼립스 · 정치 · 사극"
+},
+{
+title:"하이에나",year:"2020",type:"드라마",role:"윤희재",
+poster:"hyena.WEBP",detail:"hyena-detail.GIF",banner:"hyena-banner.GIF",
+description:"머릿속엔 법을 가슴속엔 돈을 품은 ‘똥묻겨묻’ 변호사들의 물고 뜯고 찢는 하이에나식 생존기를 그린 법정 드라마.",
+genres:"법정 · 드라마"
+},
+{
+title:"지리산",year:"2021",type:"드라마",role:"강현조",
+poster:"jirisan.WEBP",detail:"jirisan-detail.GIF",banner:"jirisan-banner.GIF",
+description:"지리산 국립공원 최고의 레인저 서리강과 말 못 할 비밀을 가진 신입 레인저 강현조가 산에서 일어나는 의문의 조난 사고들을 파헤치는 미스터리 스릴러 드라마.",
+genres:"미스터리 · 스릴러 · 범죄 · 수사 · 판타지 · 서스펜스"
+},
+{
+title:"젠틀맨",year:"2022",type:"영화",role:"지현수",
+poster:"gentleman.WEBP",detail:"gentleman-detail.GIF",banner:"gentleman-banner.GIF",
+description:"납치 사건의 누명을 쓴 흥신소 사장이 검사로 위장해 실종된 의뢰인을 찾고 거대 로펌 재벌의 추악한 범죄를 파헤치는 범죄 오락 영화.",
+genres:"범죄 · 드라마 · 스릴러 · 느와르 · 피카레스크"
+},
+{
+title:"비공식작전",year:"2023",type:"영화",role:"김판수",
+poster:"ransomed.WEBP",detail:"ransomed-detail.GIF",banner:"ransomed-banner.GIF",
+description:"미국 발령을 조건으로 내전 중인 레바논에 뛰어든 외교관 이민준과 현지 한국인 택시기사 김판수가 실종된 동료를 구출하는 이야기를 다룬 액션·외교 버디 영화.",
+genres:"드라마 · 스릴러 · 액션 · 첩보 · 코미디 · 버디 · 시대극"
+},
+{
+title:"사랑은 외나무다리에서",year:"2024",type:"드라마",role:"석지원",
+poster:"love-your-enemy.WEBP",detail:"love-your-enemy-detail.GIF",banner:"love-your-enemy-banner.GIF",
+description:"원수 집안에서 같은 날 같은 이름으로 태어난 석지원과 윤지원이 열여덟의 아픈 이별 후 18년 만에 재회하며 펼쳐지는 이야기를 다룬 로맨틱 코미디 드라마.",
+genres:"로맨틱 코미디 · 학원 · 가족"
+},
+{
+title:"탈출: 프로젝트 사일런스",year:"2024",type:"영화",role:"조박",
+poster:"project-silence.JPG",detail:"project-silence-detail.GIF",banner:"project-silence-banner.GIF",
+description:"짙은 안개 속 연쇄 추돌 사고로 붕괴 위기에 놓인 공항대교에 고립된 생존자들이 극비리에 이송되던 군사용 실험견들의 무차별 공격에서 살아남기 위해 벌이는 이야기를 다룬 재난 스릴러 영화.",
+genres:"재난 · SF · 공포 · 스릴러 · 크리처 · 액션 · 로드 · 생존 · 드라마"
+},
+{
+title:"지배종",year:"2024",type:"드라마",role:"우채운",
+poster:"blood-free.WEBP",detail:"blood-free-detail.GIF",banner:"blood-free-banner.GIF",
+description:"새로운 인공 배양육의 시대를 연 생명공학기업 BF의 대표 윤자유와 그녀에게 의도적으로 접근한 퇴역 장교 출신 경호원 우채운이 의문의 사건들에 휘말리며 배후의 실체를 쫓는 이야기를 다룬 서스펜스 스릴러 드라마.",
+genres:"드라마 · SF · 스릴러 · 액션 · 판타지 · 서스펜스"
+},
+{
+title:"조명가게",year:"2024",type:"드라마",role:"정원영",
+poster:"light-shop.WEBP",detail:"light-shop-detail.GIF",banner:"light-shop-banner.GIF",
+description:"어두운 골목 끝을 밝히는 24시간 영업 ‘조명가게’에 수상한 비밀을 지닌 손님들이 찾아오며 삶과 죽음의 경계에 놓인 사람들의 사연이 얽히는 이야기를 다룬 미스터리·공포 드라마.",
+genres:"호러 · 드라마 · 휴먼 · 미스터리"
+},
+{
+title:"중증외상센터",year:"2025",type:"드라마",role:"백강혁",
+poster:"trauma-code.WEBP",detail:"trauma-code-detail.GIF",banner:"trauma-code-banner.GIF",
+description:"환자를 살릴수록 적자가 쌓여 대학병원의 유명무실한 중증외상팀에 전장 경험의 천재 외상외과 전문의 백강혁이 부임해 현장을 뛰며 진짜 사람을 살리는 중증외상센터로 탈바꿈시키는 이야기를 다룬 의학 드라마.",
+genres:"의학 · 드라마 · 코미디 · 사회고발"
+},
+{
+title:"클라이맥스",year:"2026",type:"드라마",role:"방태섭",
+poster:"climax.WEBP",detail:"climax-detail.GIF",banner:"climax-banner.GIF",
+description:"대한민국 최고의 자리에 오르기 위해 권력 카르텔에 뛰어든 검사 방태섭과 그를 둘러싼 이들의 치열한 이야기를 다룬 정치 드라마.",
+genres:"정치 · 미스터리 · 멜로 · 느와르 · 피카레스크"
+},
+{
+title:"재혼황후",year:"2026",type:"드라마",role:"하인리",
+poster:"remarried-empress.WEBP",detail:"remarried-empress-detail.GIF",banner:"remarried-empress-banner.GIF",
+description:"동대제국의 완벽한 황후 나비에가 황제 소비에슈의 외도와 이혼 통보에 맞서 이웃 서왕국의 왕자 하인리와의 재혼 승인을 요구하며 자신의 운명을 스스로 개척하는 이야기를 다룬 로맨스 판타지 드라마.",
+genres:"로맨스 판타지"
+}
 ];
 
-let currentWorks = [...works];
-let currentHero = 0;
-let selectedWork = null;
+const favorites = new Set(JSON.parse(localStorage.getItem("juflixFavorites")||"[]"));
+const watched = new Set(JSON.parse(localStorage.getItem("juflixWatched")||"[]"));
+let currentIndex = 0;
+let currentFilter = "all";
 let currentMode = "all";
 
-let favorites = JSON.parse(localStorage.getItem("juflixFavorites") || "[]");
-let watched = JSON.parse(localStorage.getItem("juflixWatched") || "[]");
+function imagePath(file){return "images/"+file;}
 
-function saveData() {
-  localStorage.setItem("juflixFavorites", JSON.stringify(favorites));
-  localStorage.setItem("juflixWatched", JSON.stringify(watched));
+function setHero(index){
+  currentIndex=index;
+  const w=works[index];
+  const hero=document.getElementById("hero");
+  hero.style.backgroundImage=
+    `linear-gradient(0deg,#080808 0%,rgba(8,8,8,.15) 75%),linear-gradient(90deg,rgba(0,0,0,.65),transparent),url("${imagePath(w.banner)}")`;
+  hero.style.backgroundColor="#222";
+  document.getElementById("hero-title").textContent=w.title;
+  document.getElementById("hero-description").textContent=w.description;
+  updateButtons();
 }
 
-function setHero(index) {
-  currentHero = index;
-  const work = works[index];
-  const hero = document.getElementById("hero");
-
-  hero.style.backgroundImage =
-    `linear-gradient(to right, #111 5%, rgba(17,17,17,.75) 40%, rgba(17,17,17,.1)),
-     linear-gradient(to top, #111, transparent 70%),
-     url("${work.poster}")`;
-
-  document.getElementById("heroTitle").textContent = work.title;
-  document.getElementById("heroMeta").textContent =
-    `${work.year} · ${work.type} · ${work.role}`;
-
-  document.getElementById("heroDescription").textContent = work.description;
-  document.getElementById("heroGenres").textContent =
-    "장르 · " + work.genres.join(" · ");
-}
-
-function openHeroDetail() {
-  openDetail(currentHero);
-}
-
-function toggleHeroFavorite() {
-  toggleFavorite(currentHero);
-}
-
-function makeCard(work, index) {
-  const card = document.createElement("div");
-  card.className = "movie";
-
-  const poster = document.createElement("div");
-  poster.className = "poster";
-
-  const img = document.createElement("img");
-  img.src = work.poster;
-  img.alt = work.title + " 포스터";
-
-  img.onerror = function() {
-    this.remove();
-    const placeholder = document.createElement("div");
-    placeholder.className = "poster-placeholder";
-    placeholder.textContent = work.title;
-    poster.appendChild(placeholder);
-  };
-
-  poster.appendChild(img);
-
-  if (watched.includes(work.title)) {
-    const mark = document.createElement("div");
-    mark.className = "watched-mark";
-    mark.textContent = "✓";
-    poster.appendChild(mark);
-  }
-
-  const title = document.createElement("h3");
-  title.textContent = work.title;
-
-  const info = document.createElement("p");
-  info.textContent = `${work.year} · ${work.type}`;
-
-  card.appendChild(poster);
-  card.appendChild(title);
-  card.appendChild(info);
-
-  card.onclick = () => {
-    setHero(index);
-    openDetail(index);
-  };
-
-  return card;
-}
-
-function render(list) {
-  const container = document.getElementById("movieList");
-  container.innerHTML = "";
-
-  if (list.length === 0) {
-    container.innerHTML = '<div class="empty">표시할 작품이 없어!</div>';
-    return;
-  }
-
-  list.forEach(work => {
-    const index = works.indexOf(work);
-    container.appendChild(makeCard(work, index));
+function render(list=works){
+  const container=document.getElementById("cards");
+  container.innerHTML="";
+  list.forEach(w=>{
+    const index=works.indexOf(w);
+    const card=document.createElement("article");
+    card.className="card";
+    const poster=document.createElement("div");
+    poster.className="poster";
+    const img=document.createElement("img");
+    img.src=imagePath(w.poster);
+    img.alt=w.title+" 포스터";
+    img.onerror=()=>{poster.innerHTML='<div class="poster-fallback">'+w.title+'</div>';};
+    poster.appendChild(img);
+    poster.onclick=()=>{setHero(index);openDetail(index);};
+    const title=document.createElement("h3");
+    title.textContent=w.title;
+    const info=document.createElement("p");
+    info.textContent=w.year+" · "+w.role;
+    const actions=document.createElement("div");
+    actions.className="card-actions";
+    const fav=document.createElement("button");
+    fav.textContent=favorites.has(index)?"♥":"＋ 목록";
+    if(favorites.has(index))fav.classList.add("selected");
+    fav.onclick=()=>toggleFavorite(index);
+    const seen=document.createElement("button");
+    seen.textContent=watched.has(index)?"✓ 시청 완료":"시청 표시";
+    if(watched.has(index))seen.classList.add("selected");
+    seen.onclick=()=>toggleWatched(index);
+    actions.append(fav,seen);
+    card.append(poster,title,info,actions);
+    container.appendChild(card);
   });
+  if(!list.length)container.innerHTML='<p class="empty">표시할 작품이 없어.</p>';
 }
 
-function setActive(buttonId) {
-  document.querySelectorAll(".filter-area button").forEach(button => {
-    button.classList.remove("active");
-  });
-  if (buttonId) document.getElementById(buttonId).classList.add("active");
+function applyView(){
+  let list=works;
+  if(currentMode==="favorites")list=list.filter(w=>favorites.has(works.indexOf(w)));
+  if(currentMode==="watched")list=list.filter(w=>watched.has(works.indexOf(w)));
+  if(currentFilter!=="all")list=list.filter(w=>w.type===currentFilter);
+  const q=document.getElementById("search").value.trim().toLowerCase();
+  if(q)list=list.filter(w=>(w.title+" "+w.role+" "+w.genres).toLowerCase().includes(q));
+  render(list);
 }
 
-function showAll() {
-  currentMode = "all";
-  currentWorks = [...works];
-  document.getElementById("searchInput").value = "";
-  document.getElementById("listTitle").textContent = "주지훈의 작품";
-  setActive("allFilter");
-  render(currentWorks);
+function filterWorks(type,button){
+  currentFilter=type;currentMode="all";
+  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+  button.classList.add("active");
+  document.getElementById("list-title").textContent=type==="all"?"주지훈의 작품":type+" 작품";
+  applyView();
 }
 
-function filterWorks(type) {
-  currentMode = type;
-  currentWorks = works.filter(work => work.type === type);
-  document.getElementById("searchInput").value = "";
-  document.getElementById("listTitle").textContent = type + " 작품";
-  setActive(type === "영화" ? "filmFilter" : "dramaFilter");
-  render(currentWorks);
+function showFavorites(button){
+  currentMode="favorites";currentFilter="all";
+  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+  button.classList.add("active");
+  document.getElementById("list-title").textContent="나의 목록";
+  applyView();
 }
 
-function showFavorites() {
-  currentMode = "favorites";
-  currentWorks = works.filter(work => favorites.includes(work.title));
-  document.getElementById("listTitle").textContent = "나의 목록";
-  setActive("favoriteFilter");
-  render(currentWorks);
+function showWatched(button){
+  currentMode="watched";currentFilter="all";
+  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+  button.classList.add("active");
+  document.getElementById("list-title").textContent="시청 완료";
+  applyView();
 }
 
-function showWatched() {
-  currentMode = "watched";
-  currentWorks = works.filter(work => watched.includes(work.title));
-  document.getElementById("listTitle").textContent = "시청 완료한 작품";
-  setActive("watchedFilter");
-  render(currentWorks);
+function searchWorks(){applyView();}
+
+function toggleFavorite(index){
+  favorites.has(index)?favorites.delete(index):favorites.add(index);
+  localStorage.setItem("juflixFavorites",JSON.stringify([...favorites]));
+  updateButtons();applyView();
 }
 
-function searchWorks() {
-  const keyword = document.getElementById("searchInput").value.trim();
-  let base = [...works];
-
-  if (currentMode === "영화" || currentMode === "드라마") {
-    base = base.filter(work => work.type === currentMode);
-  } else if (currentMode === "favorites") {
-    base = base.filter(work => favorites.includes(work.title));
-  } else if (currentMode === "watched") {
-    base = base.filter(work => watched.includes(work.title));
-  }
-
-  currentWorks = base.filter(work =>
-    work.title.includes(keyword) ||
-    work.role.includes(keyword) ||
-    work.genres.some(genre => genre.includes(keyword))
-  );
-
-  render(currentWorks);
+function toggleWatched(index){
+  watched.has(index)?watched.delete(index):watched.add(index);
+  localStorage.setItem("juflixWatched",JSON.stringify([...watched]));
+  updateButtons();applyView();
 }
 
-function openDetail(index) {
-  selectedWork = works[index];
-  const work = selectedWork;
-
-  document.getElementById("modalTitle").textContent = work.title;
-  document.getElementById("modalMeta").textContent =
-    `${work.year} · ${work.type}`;
-
-  document.getElementById("modalDescription").textContent = work.description;
-  document.getElementById("modalRole").textContent = work.role;
-
-  document.getElementById("modalImage").style.backgroundImage =
-    `url("${work.poster}")`;
-
-  const genreContainer = document.getElementById("modalGenres");
-  genreContainer.innerHTML = "";
-
-  work.genres.forEach(genre => {
-    const tag = document.createElement("span");
-    tag.className = "genre-tag";
-    tag.textContent = genre;
-    genreContainer.appendChild(tag);
-  });
-
-  updateModalButtons();
-  document.getElementById("detailModal").style.display = "block";
-  document.body.style.overflow = "hidden";
+function updateButtons(){
+  const isFav=favorites.has(currentIndex);
+  const isWatched=watched.has(currentIndex);
+  document.getElementById("hero-favorite").textContent=isFav?"♥ 나의 목록에 있음":"＋ 나의 목록";
+  document.getElementById("modal-favorite").textContent=isFav?"♥ 나의 목록에 있음":"＋ 나의 목록";
+  document.getElementById("modal-watched").textContent=isWatched?"✓ 시청 완료":"시청 완료";
 }
 
-function updateModalButtons() {
-  if (!selectedWork) return;
+function openCurrentDetail(){openDetail(currentIndex);}
 
-  const isFavorite = favorites.includes(selectedWork.title);
-  const isWatched = watched.includes(selectedWork.title);
-
-  document.getElementById("modalFavorite").textContent =
-    isFavorite ? "✓ 나의 목록에 있음" : "＋ 나의 목록";
-
-  document.getElementById("modalWatched").textContent =
-    isWatched ? "✓ 시청 완료" : "시청 완료 표시";
+function openDetail(index){
+  currentIndex=index;
+  const w=works[index];
+  const img=document.createElement("img");
+  img.src=imagePath(w.detail);
+  img.alt=w.title+" 상세 이미지";
+  img.onerror=()=>{img.src=imagePath(w.poster);};
+  const area=document.getElementById("modal-image");
+  area.innerHTML="";
+  area.appendChild(img);
+  document.getElementById("modal-title").textContent=w.title;
+  document.getElementById("modal-meta").textContent=w.year+" · "+w.type+" · "+w.role;
+  document.getElementById("modal-genres").textContent="장르  |  "+w.genres;
+  document.getElementById("modal-description").textContent=w.description;
+  updateButtons();
+  document.getElementById("modal").style.display="block";
+  document.body.style.overflow="hidden";
 }
 
-function toggleFavorite(index) {
-  const title = works[index].title;
-
-  if (favorites.includes(title)) {
-    favorites = favorites.filter(item => item !== title);
-  } else {
-    favorites.push(title);
-  }
-
-  saveData();
-  updateModalButtons();
-
-  if (currentMode === "favorites") showFavorites();
+function closeDetail(){
+  document.getElementById("modal").style.display="none";
+  document.body.style.overflow="";
 }
 
-function toggleWatched(index) {
-  const title = works[index].title;
-
-  if (watched.includes(title)) {
-    watched = watched.filter(item => item !== title);
-  } else {
-    watched.push(title);
-  }
-
-  saveData();
-
-  if (currentMode === "watched") showWatched();
-  else if (currentMode === "favorites") showFavorites();
-  else render(currentWorks);
+function closeOutside(event){
+  if(event.target.id==="modal")closeDetail();
 }
-
-function toggleModalFavorite() {
-  const index = works.indexOf(selectedWork);
-  toggleFavorite(index);
-}
-
-function toggleModalWatched() {
-  const index = works.indexOf(selectedWork);
-  toggleWatched(index);
-  updateModalButtons();
-}
-
-function closeModal() {
-  document.getElementById("detailModal").style.display = "none";
-  document.body.style.overflow = "auto";
-}
-
-function closeOutside(event) {
-  if (event.target.id === "detailModal") closeModal();
-}
-
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape") closeModal();
-});
 
 setHero(0);
-render(works);
-
-
+render();
 </script>
-
 </body>
 </html>
