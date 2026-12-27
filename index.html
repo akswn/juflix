@@ -95,4 +95,22 @@ footer{text-align:center;color:#555;padding:30px;font-size:12px}
   background: transparent !important;
   text-shadow: none !important;
 }
+  .hero {
+  filter: brightness(1) !important;
+  opacity: 1 !important;
+  background-blend-mode: normal !important;
+}
+
+.hero::before,
+.hero::after {
+  display: none !important;
+  content: none !important;
+  background: none !important;
+  opacity: 0 !important;
+}
+
+.hero-content {
+  opacity: 1 !important;
+  filter: none !important;
+}
 </style>
