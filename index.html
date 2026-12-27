@@ -1,6 +1,6 @@
 
 
-  
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -28,8 +28,7 @@ nav button.active,nav button:hover{color:white;font-weight:bold}
  align-items:end;
  padding:35px 6%;
 }
-.hero::before,.hero::after{display:none!important;content:none!important}
-.hero-content{position:relative;z-index:1;max-width:450px;background:transparent}
+.hero-content{max-width:450px}
 .hero h1{font-size:20px;margin:0 0 7px}
 .hero p{font-size:10px;line-height:1.5;color:#fff;max-width:400px}
 .hero button{padding:10px 17px;border:0;border-radius:4px;font-weight:bold;cursor:pointer;margin-right:7px}
@@ -180,8 +179,7 @@ function saveData(){
 
 function setHero(work){
  selectedWork=work;
- const hero=document.getElementById("hero");
- hero.style.backgroundImage=`url("images/${work.banner}")`;
+ document.getElementById("hero").style.backgroundImage=`url("images/${work.banner}")`;
  document.getElementById("hero-title").textContent=work.title;
  document.getElementById("hero-description").textContent=work.description;
 }
@@ -191,11 +189,7 @@ function openHeroWork(){
 }
 
 function addHeroFavorite(){
- if(!favorites.includes(selectedWork.title)){
-  favorites.push(selectedWork.title);
-  saveData();
-  render();
- }
+ toggleFavorite(selectedWork.title);
 }
 
 function setFilter(filter,button){
@@ -215,7 +209,7 @@ function setMode(mode){
  render();
 }
 
-function toggleFavorite(title){
+function toggleFavorite(title=selectedWork.title){
  if(favorites.includes(title)){
   favorites=favorites.filter(x=>x!==title);
  }else{
@@ -226,7 +220,7 @@ function toggleFavorite(title){
  updateModalButtons();
 }
 
-function toggleWatched(title){
+function toggleWatched(title=selectedWork.title){
  if(watched.includes(title)){
   watched=watched.filter(x=>x!==title);
  }else{
@@ -295,10 +289,12 @@ function render(){
   img.alt=work.title;
   img.onerror=()=>{poster.innerHTML='<div class="poster-fallback">'+work.title+'</div>'};
   poster.appendChild(img);
+
   poster.onclick=()=>{
-  setHero(work);
-  window.scrollTo({top:0,behavior:"smooth"});
-};
+   setHero(work);
+   openModal(work);
+   window.scrollTo({top:0,behavior:"smooth"});
+  };
 
   const title=document.createElement("h3");
   title.textContent=work.title;
